@@ -1,0 +1,31 @@
+version: "3.9"
+services:
+  aadhaar-ocr:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ${IMAGE:-aadhaar-ocr:local}
+    container_name: aadhaar-ocr-svc
+    ports:
+      - "8000:8000"
+    environment:
+      - AOS_JSON_CONSOLE=1
+      - AOS_REQUEST_ID=1
+      - OCR_MAX_WIDTH=${OCR_MAX_WIDTH:-1400}
+      - OMP_THREAD_CAP=${OMP_THREAD_CAP:-4}
+      - ENFORCE_VERHOEFF=${ENFORCE_VERHOEFF:-0}
+      - MAX_IMAGE_SIZE_MB=${MAX_IMAGE_SIZE_MB:-8}
+      - CORS_ORIGINS=${CORS_ORIGINS:-*}
+      - HEALTH_URL=http://127.0.0.1:8000/health
+    volumes:
+      - paddle_cache:/home/appuser/.paddleocr
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  paddle_cache:
